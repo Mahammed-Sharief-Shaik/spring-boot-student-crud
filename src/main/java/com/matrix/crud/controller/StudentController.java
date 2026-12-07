@@ -34,6 +34,8 @@ public class StudentController {
 
         Student createdStudent = studentService.createStudent(student);
         // System.out.println("Student Response : " + createdStudent.toString());
+
+
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(createdStudent);
@@ -68,6 +70,12 @@ public class StudentController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Student> deleteStudent(@PathVariable Long id) {
         studentService.deleteStudent(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/soft-delete/{id}")
+    public ResponseEntity<Boolean> softDeleteStudent(@PathVariable Long id ){
+        studentService.softDelete(id);
         return ResponseEntity.noContent().build();
     }
 
