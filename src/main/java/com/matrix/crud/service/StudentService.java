@@ -1,9 +1,11 @@
 package com.matrix.crud.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import com.matrix.crud.exception.StudentAlreadyExistsException;
 import com.matrix.crud.exception.StudentNotFoundException;
 import com.matrix.crud.model.Student;
 import com.matrix.crud.repository.StudentRepository;
@@ -18,27 +20,28 @@ public class StudentService {
     }
 
     public Student createStudent(Student studentRequest) {
-        // business logic for verification/validation
-        // ............
+        if (studentRequest.getId() != null && studentRepository.existsById(studentRequest.getId())) {
+            throw new StudentAlreadyExistsException(studentRequest.getId());
+        }
 
-        Student studentResponse = studentRepository.save(studentRequest);
-        return studentResponse;
+        studentRequest.setDeleted(false);
+        return studentRepository.save(studentRequest);
     }
 
     public List<Student> getAllStudents() {
-        List<Student> studentList = studentRepository.findAll();
+        List<Student> studentList = studentRepository.findByIsDeletedIsFalse();
         return studentList;
     }
 
     public Student getStudentById(Long studentId) {
         return studentRepository
-                .findById(studentId)
+                .findByIdAndIsDeletedIsFalse(studentId)
                 .orElseThrow(() -> new StudentNotFoundException(studentId));
     }
 
     public Student updateStudent(Student studentRequest, Long id) {
         Student existingStudent = studentRepository
-                .findById(id)
+                .findByIdAndIsDeletedIsFalse(id)
                 .orElseThrow(() -> new StudentNotFoundException(id));
 
         existingStudent.setName(studentRequest.getName());
@@ -54,7 +57,7 @@ public class StudentService {
     }
 
     public Student patchStudent(Long id, Student studentReq) {
-        Student existing = studentRepository.findById(id)
+        Student existing = studentRepository.findByIdAndIsDeletedIsFalse(id)
                 .orElseThrow(() -> new StudentNotFoundException(id));
 
         if (studentReq.getName() != null) {
@@ -86,7 +89,18 @@ public class StudentService {
     }
 
     public void deleteStudent(Long id) {
-        studentRepository.deleteById(id);
+    if (!studentRepository.existsById(id)) {
+        throw new StudentNotFoundException(id);
     }
+    studentRepository.deleteById(id);
+}
+
+    public void softDelete(Long id) {
+    Student student = studentRepository.findByIdAndIsDeletedIsFalse(id)
+            .orElseThrow(() -> new StudentNotFoundException(id));
+
+    student.setDeleted(true);
+    studentRepository.save(student);
+}
 
 }

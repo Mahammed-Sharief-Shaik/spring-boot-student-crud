@@ -19,7 +19,16 @@ public class Student {
     private String specialization;
     private LocalDate dob;
     private int year;
+    private boolean isDeleted;
 
+
+    public boolean isDeleted() {
+        return isDeleted;
+    }
+
+    public void setDeleted(boolean isDeleted) {
+        this.isDeleted = isDeleted;
+    }
 
     public String getName() {
         return name;
